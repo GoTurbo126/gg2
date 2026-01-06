@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Little World 💷</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        body {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            background: linear-gradient(135deg, #ffeef8 0%, #e0f7ff 100%);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #menu, #lobby, #game, #nightScene, #endScreen {
+            display: none;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        #menu.active, #lobby.active, #game.active, #nightScene.active, #endScreen.active {
+            display: flex;
+        }
+
+        /* MENU SCREEN */
+        #menu {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ffb3d9 0%, #c9e4ff 100%);
+        }
+
+        #menu h1 {
+            font-size: 2em;
+            color: #ff69b4;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 0px rgba(0,0,0,0.2);
+        }
+
+        .btn {
+            padding: 15px 40px;
+            margin: 10px;
+            font-size: 0.8em;
+            border: 4px solid #000;
+            cursor: pointer;
+            transition: transform 0.1s;
+            font-family: inherit;
+            box-shadow: 4px 4px 0px #000;
+            background: white;
+        }
+
+        .btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        .btn-host {
+            background: #89CFF0;
+            color: #000;
+        }
+
+        .btn-guest {
+            background: #FFB6D9;
+            color: #000;
+        }
+
+        /* LOBBY SCREEN */
+        #lobby {
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .lobby-container {
+            background: white;
+            padding: 30px;
+            border: 4px solid #000;
+            box-shadow: 8px 8px 0px #000;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .lobby-container h2 {
+            color: #ff69b4;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 3px solid #000;
+            font-size: 0.9em;
+            font-family: 'Courier New', monospace;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .room-code-display {
+            background: #fff0f8;
+            padding: 20px;
+            border: 3px solid #000;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .room-code-display h3 {
+            color: #ff69b4;
+            font-size: 1.5em;
+            letter-spacing: 5px;
+        }
+
+        .question-item {
+            background: #f0f8ff;
+            padding: 10px;
+            margin: 5px 0;
+            border: 2px solid #000;
+            display: flex;
+            gap: 10px;
+        }
+
+        .question-item input {
+            flex: 1;
+            margin: 0;
+        }
+
+        .btn-remove {
+            background: #ffb3d9;
+            color: #000;
+            border: 2px solid #000;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.7em;
+        }
+
+        /* GAME SCREEN */
+        #game {
+            position: relative;
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .park-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #90EE90;
+        }
+
+        .grass-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 19px, #7CCD7C 19px, #7CCD7C 20px),
+                repeating-linear-gradient(90deg, transparent, transparent 19px, #7CCD7C 19px, #7CCD7C 20px);
+        }
+
+        .path {
+            position: absolute;
+            background: #C4A777;
+            border: 2px solid #A0826D;
+        }
+
+        .path-horizontal {
+            width: 100%;
+            height: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .path-vertical {
+            width: 40px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .building {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .building:hover {
+            transform: scale(1.05);
+        }
+
+        .building-body {
+            background: #D2691E;
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px #000;
+        }
+
+        .building-roof {
+            width: 0;
+            height: 0;
+            border-left: 60px solid transparent;
+            border-right: 60px solid transparent;
+            border-bottom: 30px solid #8B4513;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        .building-roof::after {
+            content: '';
+            position: absolute;
+            bottom: -33px;
+            left: -60px;
+            width: 120px;
+            height: 30px;
+            border: 3px solid #000;
+            border-bottom: none;
+        }
+
+        .building-label {
+            text-align: center;
+            font-size: 0.8em;
+            padding: 10px;
+            color: #fff;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .park-element {
+            position: absolute;
+        }
+
+        .pond {
+            width: 120px;
+            height: 80px;
+            background: #4682B4;
+            border: 3px solid #000;
+            border-radius: 50%;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        .swing {
+            width: 60px;
+            height: 80px;
+        }
+
+        .swing-frame {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #8B4513;
+            border-bottom: none;
+            border-radius: 30px 30px 0 0;
+        }
+
+        .swing-seat {
+            width: 30px;
+            height: 8px;
+            background: #D2691E;
+            border: 2px solid #000;
+            margin: 35px auto 0;
+            position: relative;
+        }
+
+        .swing-seat::before,
+        .swing-seat::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 30px;
+            background: #000;
+            top: -30px;
+        }
+
+        .swing-seat::before { left: 2px; }
+        .swing-seat::after { right: 2px; }
+
+        .slide {
+            width: 80px;
+            height: 60px;
+        }
+
+        .slide-body {
+            width: 0;
+            height: 0;
+            border-bottom: 50px solid #FF6347;
+            border-left: 80px solid transparent;
+            border: 3px solid #000;
+            position: relative;
+        }
+
+        .slide-ladder {
+            position: absolute;
+            right: -15px;
+            top: 0;
+            width: 15px;
+            height: 50px;
+            background: repeating-linear-gradient(
+                0deg,
+                #8B4513 0px,
+                #8B4513 2px,
+                transparent 2px,
+                transparent 10px
+            );
+            border: 2px solid #000;
+        }
+
+        .seesaw {
+            width: 80px;
+            height: 40px;
+            position: relative;
+        }
+
+        .seesaw-plank {
+            width: 80px;
+            height: 8px;
+            background: #D2691E;
+            border: 2px solid #000;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .seesaw-pivot {
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 20px solid #8B4513;
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            border: 2px solid #000;
+        }
+
+        .bench {
+            width: 60px;
+            height: 30px;
+        }
+
+        .bench-seat {
+            width: 60px;
+            height: 8px;
+            background: #8B4513;
+            border: 2px solid #000;
+            position: relative;
+        }
+
+        .bench-legs {
+            position: absolute;
+            width: 100%;
+            height: 20px;
+            top: 8px;
+        }
+
+        .bench-leg {
+            width: 4px;
+            height: 20px;
+            background: #8B4513;
+            border: 1px solid #000;
+            position: absolute;
+        }
+
+        .bench-leg:nth-child(1) { left: 5px; }
+        .bench-leg:nth-child(2) { right: 5px; }
+
+        .tree {
+            width: 50px;
+            height: 70px;
+        }
+
+        .tree-trunk {
+            width: 15px;
+            height: 30px;
+            background: #8B4513;
+            border: 2px solid #000;
+            margin: 0 auto;
+        }
+
+        .tree-leaves {
+            width: 50px;
+            height: 40px;
+            background: #228B22;
+            border: 3px solid #000;
+            border-radius: 50%;
+            margin-bottom: -5px;
+        }
+
+        .flower {
+            width: 20px;
+            height: 30px;
+        }
+
+        .flower-petals {
+            width: 20px;
+            height: 20px;
+            background: #FF69B4;
+            border: 2px solid #000;
+            border-radius: 50%;
+        }
+
+        .flower-stem {
+            width: 3px;
+            height: 15px;
+            background: #228B22;
+            border: 1px solid #000;
+            margin: -5px auto 0;
+        }
+
+        .character {
+            position: absolute;
+            width: 32px;
+            height: 48px;
+            transition: left 0.1s linear, top 0.1s linear;
+            z-index: 100;
+        }
+
+        .character.sid .char-sprite {
+            width: 32px;
+            height: 48px;
+            position: relative;
+        }
+
+        .character.sid .char-head {
+            width: 24px;
+            height: 24px;
+            background: #FDBCB4;
+            position: absolute;
+            left: 4px;
+            top: 0;
+            box-shadow: 
+                0 0 0 2px #000,
+                inset 0 0 0 2px #FDBCB4;
+        }
+
+        .character.sid .char-hair {
+            width: 24px;
+            height: 8px;
+            background: #4A4A4A;
+            position: absolute;
+            left: 4px;
+            top: 0;
+            box-shadow: 0 0 0 2px #000;
+        }
+
+        .character.sid .char-eyes {
+            position: absolute;
+            top: 12px;
+            left: 8px;
+            width: 16px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .character.sid .char-eye {
+            width: 4px;
+            height: 4px;
+            background: #000;
+        }
+
+        .character.sid .char-body {
+            width: 20px;
+            height: 16px;
+            background: #89CFF0;
+            position: absolute;
+            left: 6px;
+            top: 24px;
+            box-shadow: 0 0 0 2px #000;
+        }
+
+        .character.sid .char-arm {
+            width: 6px;
+            height: 12px;
+            background: #FDBCB4;
+            position: absolute;
+            top: 24px;
+            box-shadow: 0 0 0 2px #000;
+        }
+
+        .character.sid .char-arm.left { left: 0; }
+        .character.sid .char-arm.right { right: 0; }
+
+        .character.sid .char-leg {
+            width: 8px;
+            height: 12px;
+            background: #5A5A8C;
+            position: absolute;
+            top: 40px;
+            box-shadow: 0 0 0 2px #000;
+        }
+
+        .character.sid .char-leg.left { left: 8px; }
+        .character.sid .char-leg.right { right: 8px; }
+
+        .character.kammo .char-sprite {
+            width: 32px;
+            height: 48px;
+            position: relative;
+        }
+
+        .character.kammo .char-head {
+            width: 24px;
+            height: 24px;
+            background: #FDBCB4;
+            position: absolute;
+            left: 4px;
+            top: 0;
+            box-shadow: 0 0 0 2px #000;
+        }
+
+        .character.kammo .char-hair {
+            width: 24px;
+            height: 12px;
+            background: #8B4513;
+            position: absolute;
+            left: 4px;
+            top: 0;
+            box-shadow: 0 0 0 2px #000;
+        }
+
+        .character.kammo .char-hair::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #FF69B4;
+            right: -2px;
+            top: 2px;
+            box-shadow: 0 0 0 2px #000;
+        }
+
+        .character.kammo .char-eyes {
+            position: absolute;
+            top: 14px;
+            left: 8px;
+            width: 16px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .character.kammo .char-eye {
+            width: 4px;
+            height: 4px;
+            background: #000;
+        }
+
+        .character.kammo .char-body {
+            width: 20px;
+            height: 16px;
+            background: #FFB6D9;
+            position: absolute;
+            left: 6px;
+            top: 24px;
+            box-shadow: 0 0 0 2px #000;
+        }
+
+        .character.kammo .char-arm {
+            width: 6px;
+            height: 12px;
+            background: #FDBCB4;
+            position: absolute;
+            top: 24px;
+            box-shadow: 0 0 0 2px #000;
+        }
+
+        .character.kammo .char-arm.left { left: 0; }
+        .character.kammo .char-arm.right { right: 0; }
+
+        .character.kammo .char-leg {
+            width: 8px;
+            height: 12px;
+            background: #FF69B4;
+            position: absolute;
+            top: 40px;
+            box-shadow: 0 0 0 2px #000;
+        }
+
+        .character.kammo .char-leg.left { left: 8px; }
+        .character.kammo .char-leg.right { right: 8px; }
+
+        .char-name {
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.9);
+            padding: 2px 6px;
+            border: 2px solid #000;
+            font-size: 0.6em;
+            white-space: nowrap;
+        }
+
+        #mobileControls {
+            display: none;
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 200;
+        }
+
+        .joystick {
+            width: 100px;
+            height: 100px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 3px solid #000;
+            position: relative;
+        }
+
+        .joystick-handle {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 179, 217, 0.9);
+            border: 3px solid #000;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 12px 20px;
+            background: #FFB6D9;
+            border: 3px solid #000;
+            color: #000;
+            font-weight: bold;
+            font-size: 0.7em;
+            font-family: inherit;
+            box-shadow: 3px 3px 0px #000;
+        }
+
+        .action-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #000;
+        }
+
+        #uiOverlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            pointer-events: none;
+            z-index: 150;
+        }
+
+        #uiOverlay > * {
+            pointer-events: auto;
+        }
+
+        .notification {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 20px;
+            border: 3px solid #000;
+            margin-bottom: 10px;
+            box-shadow: 4px 4px 0px #000;
+            text-align: center;
+            color: #000;
+            font-size: 0.7em;
+        }
+
+        #chatBox {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 300px;
+            max-height: 200px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px #000;
+            display: flex;
+            flex-direction: column;
+            z-index: 160;
+        }
+
+        #chatMessages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            font-size: 0.6em;
+            max-height: 150px;
+        }
+
+        .chat-message {
+            margin: 5px 0;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .chat-message.sid {
+            background: #E3F2FD;
+            border-left: 3px solid #89CFF0;
+        }
+
+        .chat-message.kammo {
+            background: #FCE4EC;
+            border-left: 3px solid #FFB6D9;
+        }
+
+        .chat-message .sender {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        #chatInputContainer {
+            display: flex;
+            border-top: 2px solid #000;
+        }
+
+        #chatInput {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            font-size: 0.7em;
+            font-family: 'Courier New', monospace;
+        }
+
+        #chatSend {
+            padding: 8px 15px;
+            background: #FFB6D9;
+            border: none;
+            border-left: 2px solid #000;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.7em;
+        }
+
+        .task-modal {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 25px;
+            border: 4px solid #000;
+            box-shadow: 8px 8px 0px #000;
+            max-width: 500px;
+            width: 90%;
+            z-index: 1000;
+        }
+
+        .task-modal.active {
+            display: block;
+        }
+
+        .task-modal h2 {
+            color: #ff69b4;
+            margin-bottom: 20px;
+            font-size: 1em;
+        }
+
+        #drawingCanvas {
+            border: 3px solid #000;
+            cursor: crosshair;
+            display: block;
+            margin: 10px auto;
+            background: white;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .color-btn {
+            width: 35px;
+            height: 35px;
+            border: 3px solid #000;
+            cursor: pointer;
+        }
+
+        .color-btn.active {
+            box-shadow: 0 0 0 3px #FFD700;
+        }
+
+        /* NIGHT SCENE - NEW DESIGN */
+        #nightScene {
+            position: relative;
+            background: linear-gradient(to bottom, #000428 0%, #004e92 100%);
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .night-stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .night-ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            background: #2d5016;
+            border-top: 4px solid #1a2e0a;
+            z-index: 2;
+        }
+
+        .night-grass-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 10px,
+                #1a2e0a 10px,
+                #1a2e0a 12px
+            );
+        }
+
+        .night-characters {
+            position: absolute;
+            bottom: 100px;
+            display: flex;
+            gap: 50px;
+            z-index: 3;
+        }
+
+        .night-character {
+            width: 50px;
+            height: 75px;
+        }
+
+        /* Question Interface */
+        .night-ui-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 700px;
+            z-index: 10;
+        }
+
+        .night-header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border: 4px solid #000;
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.5);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .night-header h2 {
+            color: #ff69b4;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .question-panel {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border: 4px solid #000;
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.5);
+        }
+
+        .question-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .question-btn {
+            padding: 15px 20px;
+            background: #89CFF0;
+            border: 3px solid #000;
+            color: #000;
+            font-size: 0.7em;
+            font-family: inherit;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            box-shadow: 3px 3px 0px #000;
+        }
+
+        .question-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #000;
+        }
+
+        .question-btn.selected {
+            background: #FFB6D9;
+            font-weight: bold;
+        }
+
+        .answer-panel {
+            margin-top: 20px;
+        }
+
+        .answer-panel h3 {
+            color: #ff69b4;
+            font-size: 0.8em;
+            margin-bottom: 15px;
+        }
+
+        .answer-panel textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 3px solid #000;
+            font-size: 0.8em;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+        }
+
+        .answer-display {
+            background: #f0f8ff;
+            padding: 15px;
+            border: 3px solid #000;
+            min-height: 80px;
+            font-size: 0.7em;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        .continue-btn {
+            margin-top: 20px;
+            padding: 15px 40px;
+            background: #FFB6D9;
+            border: 4px solid #000;
+            color: #000;
+            font-size: 0.8em;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px #000;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .continue-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        /* END SCREEN */
+        #endScreen {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            text-align: center;
+            padding: 20px;
+        }
+
+        #endScreen h1 {
+            font-size: 1.5em;
+            color: white;
+            text-shadow: 3px 3px 0px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .final-message-box {
+            background: white;
+            padding: 30px;
+            border: 4px solid #000;
+            box-shadow: 8px 8px 0px #000;
+            max-width: 600px;
+            width: 90%;
+            margin: 20px 0;
+        }
+
+        .final-message-box p {
+            font-size: 0.8em;
+            color: #333;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 768px) {
+            #mobileControls {
+                display: flex;
+            }
+            
+            #menu h1 {
+                font-size: 1.3em;
+            }
+            
+            .btn {
+                font-size: 0.7em;
+                padding: 12px 25px;
+            }
+
+            #chatBox {
+                width: calc(100% - 140px);
+            }
+
+            .night-header h2 {
+                font-size: 0.7em;
+            }
+
+            .question-btn {
+                font-size: 0.6em;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #taskProgress {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.95);
+            padding: 10px 15px;
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px #000;
+            font-size: 0.7em;
+        }
+
+        .task-item {
+            margin: 3px 0;
+        }
+
+        .task-item.completed {
+            color: #228B22;
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+<body>
+    <!-- MENU SCREEN -->
+    <div id="menu" class="active">
+        <h1>💷 Our Little World 💷</h1>
+        <p style="color: #333; margin-bottom: 20px; font-size: 0.7em;">A romantic date in the park</p>
+        <button class="btn btn-host" onclick="startAsHost()">Start Date (Host)</button>
+        <button class="btn btn-guest" onclick="startAsGuest()">Join Date (Guest)</button>
+    </div>
+
+    <!-- LOBBY SCREEN -->
+    <div id="lobby">
+        <div id="hostLobby" class="lobby-container hidden">
+            <h2>💙 Host Settings</h2>
+            <div class="room-code-display">
+                <p style="font-size: 0.8em;">Room Code:</p>
+                <h3 id="roomCodeDisplay">------</h3>
+                <button class="btn btn-host" onclick="copyRoomCode()">Copy Code</button>
+            </div>
+            
+            <div style="margin: 20px 0;">
+                <h3 style="font-size: 0.9em;">Questions for Night Talk ⭐</h3>
+                <div id="questionsList"></div>
+                <button class="btn" style="background: #c9e4ff; margin-top: 10px;" onclick="addQuestion()">+ Add Question</button>
+            </div>
+            
+            <div style="margin: 20px 0;">
+                <h3 style="font-size: 0.9em;">Final Message 💌</h3>
+                <textarea id="finalMessageInput" placeholder="Write a heartfelt message for the end of your date..."></textarea>
+            </div>
+            
+            <button class="btn btn-host" onclick="enterWorld()">Enter World</button>
+        </div>
+
+        <div id="guestLobby" class="lobby-container hidden">
+            <h2>💗 Join Date</h2>
+            <input type="text" id="roomCodeInput" placeholder="Enter 6-digit room code" maxlength="6" style="text-transform: uppercase;">
+            <button class="btn btn-guest" onclick="joinRoom()">Join Room</button>
+            <p id="guestStatus" style="margin-top: 20px; color: #666; text-align: center; font-size: 0.8em;"></p>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game">
+        <div id="gameCanvas">
+            <div class="park-bg">
+                <div class="grass-pattern"></div>
+            </div>
+            <div class="path path-horizontal"></div>
+            <div class="path path-vertical"></div>
+        </div>
+        
+        <div id="uiOverlay">
+            <div id="notifications"></div>
+            <div id="taskProgress">
+                <div class="task-item" id="taskCooking">🳠Cooking</div>
+                <div class="task-item" id="taskDance">💃 Dance</div>
+                <div class="task-item" id="taskDraw">🎨 Drawing</div>
+            </div>
+        </div>
+
+        <div id="mobileControls">
+            <div class="joystick" id="joystick">
+                <div class="joystick-handle" id="joystickHandle"></div>
+            </div>
+            <div class="action-buttons">
+                <button class="action-btn" onclick="interact()">Interact</button>
+            </div>
+        </div>
+
+        <div id="cookingModal" class="task-modal">
+            <h2>🳠Cooking Together</h2>
+            <p style="font-size: 0.7em; margin-bottom: 15px;">Both players click all ingredients!</p>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0;">
+                <button class="btn" style="font-size: 0.7em;" onclick="selectIngredient(0)">🥕</button>
+                <button class="btn" style="font-size: 0.7em;" onclick="selectIngredient(1)">🍅</button>
+                <button class="btn" style="font-size: 0.7em;" onclick="selectIngredient(2)">🧅</button>
+            </div>
+            <p id="cookingStatus" style="font-size: 0.7em;"></p>
+        </div>
+
+        <div id="danceModal" class="task-modal">
+            <h2>💃 Dance Together</h2>
+            <p style="font-size: 0.7em; margin-bottom: 15px;">Click when hearts appear!</p>
+            <div style="text-align: center; margin: 20px 0;">
+                <div id="danceIndicator" style="font-size: 3em; height: 80px; display: flex; align-items: center; justify-content: center;"></div>
+                <button class="btn btn-guest" onclick="danceClick()">Dance! 💕</button>
+            </div>
+            <p id="danceStatus" style="font-size: 0.7em;"></p>
+        </div>
+
+        <div id="drawModal" class="task-modal">
+            <h2>🎨 Draw for Each Other</h2>
+            <div class="color-picker">
+                <div class="color-btn active" style="background: #000;" onclick="setDrawColor('#000')"></div>
+                <div class="color-btn" style="background: #ff69b4;" onclick="setDrawColor('#ff69b4')"></div>
+                <div class="color-btn" style="background: #89CFF0;" onclick="setDrawColor('#89CFF0')"></div>
+                <div class="color-btn" style="background: #FFD700;" onclick="setDrawColor('#FFD700')"></div>
+                <div class="color-btn" style="background: #90EE90;" onclick="setDrawColor('#90EE90')"></div>
+            </div>
+            <canvas id="drawingCanvas" width="400" height="300"></canvas>
+            <button class="btn" style="font-size: 0.7em;" onclick="clearDrawing()">Clear</button>
+            <button class="btn btn-guest" style="font-size: 0.7em;" onclick="submitDrawing()">Submit</button>
+            <p id="drawStatus" style="font-size: 0.7em;"></p>
+        </div>
+
+        <div id="chatBox">
+            <div id="chatMessages"></div>
+            <div id="chatInputContainer">
+                <input type="text" id="chatInput" placeholder="Type message..." maxlength="100">
+                <button id="chatSend" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NIGHT SCENE -->
+    <div id="nightScene">
+        <!-- Stars Background -->
+        <div class="night-stars" id="nightStars"></div>
+        
+        <!-- Ground with grass -->
+        <div class="night-ground">
+            <div class="night-grass-pattern"></div>
+        </div>
+        
+        <!-- Characters standing still -->
+        <div class="night-characters">
+            <div class="night-character character sid">
+                <div class="char-sprite">
+                    <div class="char-hair"></div>
+                    <div class="char-head">
+                        <div class="char-eyes">
+                            <div class="char-eye"></div>
+                            <div class="char-eye"></div>
+                        </div>
+                    </div>
+                    <div class="char-arm left"></div>
+                    <div class="char-body"></div>
+                    <div class="char-arm right"></div>
+                    <div class="char-leg left"></div>
+                    <div class="char-leg right"></div>
+                </div>
+                <div class="char-name">Sid</div>
+            </div>
+            <div class="night-character character kammo">
+                <div class="char-sprite">
+                    <div class="char-hair"></div>
+                    <div class="char-head">
+                        <div class="char-eyes">
+                            <div class="char-eye"></div>
+                            <div class="char-eye"></div>
+                        </div>
+                    </div>
+                    <div class="char-arm left"></div>
+                    <div class="char-body"></div>
+                    <div class="char-arm right"></div>
+                    <div class="char-leg left"></div>
+                    <div class="char-leg right"></div>
+                </div>
+                <div class="char-name">Kammo</div>
+            </div>
+        </div>
+        
+        <!-- Question Interface -->
+        <div class="night-ui-container">
+            <div class="night-header">
+                <h2>Wanted to ask something ....😶👉🏻👈🏻</h2>
+            </div>
+            
+            <!-- Host View: Question Buttons -->
+            <div id="hostNightView" class="question-panel hidden">
+                <h3 style="color: #ff69b4; font-size: 0.9em; margin-bottom: 15px;">💙 Select a question to ask Kammo:</h3>
+                <div class="question-buttons" id="questionButtonsContainer"></div>
+                
+                <div class="answer-panel">
+                    <h3>💗 Kammo's Answer:</h3>
+                    <div class="answer-display" id="hostViewAnswer">Waiting for answer...</div>
+                </div>
+                
+                <button class="continue-btn" onclick="finishNightTalk()">Continue to Final Message 💕</button>
+            </div>
+            
+            <!-- Guest View: Answer Form -->
+            <div id="guestNightView" class="question-panel hidden">
+                <h3 style="color: #ff69b4; font-size: 0.9em; margin-bottom: 15px;">💙 Sid asks:</h3>
+                <div style="background: #E3F2FD; padding: 15px; border: 3px solid #000; margin-bottom: 20px; font-size: 0.8em; line-height: 1.6;">
+                    <p id="currentQuestionText">Waiting for Sid to ask a question...</p>
+                </div>
+                
+                <div class="answer-panel">
+                    <h3>💗 Your Answer:</h3>
+                    <textarea id="guestAnswerInput" placeholder="Type your answer here..."></textarea>
+                </div>
+                
+                <p style="text-align: center; color: #666; font-size: 0.7em; margin-top: 15px;">Waiting for Sid to continue...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="endScreen">
+        <h1>💕 Thank You 💕</h1>
+        <div class="final-message-box">
+            <p id="finalMessageDisplay"></p>
+        </div>
+        <button class="btn" style="background: #FFB6D9;" onclick="location.reload()">End Date 💖</button>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDyo7VfquM7KH906fmrJvxmaH64eA51vTg",
+            authDomain: "our-little-world-a064a.firebaseapp.com",
+            databaseURL: "https://our-little-world-a064a-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "our-little-world-a064a",
+            storageBucket: "our-little-world-a064a.firebasestorage.app",
+            messagingSenderId: "922232318192",
+            appId: "1:922232318192:web:4a636f20946924373efa35"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        let gameState = {
+            role: null,
+            roomCode: null,
+            phase: 'menu',
+            playerX: 250,
+            playerY: 250,
+            questions: [
+                "What's your favorite memory of us?",
+                "What do you love most about our relationship?",
+                "Where do you see us in 5 years?"
+            ],
+            finalMessage: "kammo main tumhe kabhi shayad explain bhi nahi kar sakta ki what you mean to me but... just thankyou for making this date and my life so special💕🎀",
+            currentQuestionIndex: null,
+            tasksCompleted: {
+                cooking: false,
+                dance: false,
+                draw: false
+            }
+        };
+
+        let roomRef = null;
+        let otherPlayerPos = { x: 300, y: 250 };
+        let keys = {};
+        let buildings = [];
+        let parkElements = [];
+        let taskCompletionTime = null;
+        let sunsetShown = false;
+        let nightTriggered = false;
+        let cookingProgress = { host: {}, guest: {} };
+        let danceClicks = { host: 0, guest: 0 };
+        let danceInterval;
+        let drawingCanvas, drawingCtx, isDrawing = false, currentColor = '#000';
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function startAsHost() {
+            gameState.role = 'host';
+            gameState.roomCode = generateRoomCode();
+            
+            document.getElementById('menu').classList.remove('active');
+            document.getElementById('lobby').classList.add('active');
+            document.getElementById('hostLobby').classList.remove('hidden');
+            document.getElementById('roomCodeDisplay').textContent = gameState.roomCode;
+            
+            updateQuestionsList();
+            
+            roomRef = database.ref('rooms/' + gameState.roomCode);
+            roomRef.set({
+                host: { x: 250, y: 250, connected: true },
+                guest: { x: 300, y: 250, connected: false },
+                phase: 'lobby',
+                questions: gameState.questions,
+                finalMessage: gameState.finalMessage,
+                tasks: { cooking: false, dance: false, draw: false },
+                gameStarted: false,
+                messages: [],
+                selectedQuestion: null,
+                currentAnswer: ''
+            });
+        }
+
+        function startAsGuest() {
+            gameState.role = 'guest';
+            document.getElementById('menu').classList.remove('active');
+            document.getElementById('lobby').classList.add('active');
+            document.getElementById('guestLobby').classList.remove('hidden');
+        }
+
+        function copyRoomCode() {
+            navigator.clipboard.writeText(gameState.roomCode);
+            showNotification('Code copied!');
+        }
+
+        function updateQuestionsList() {
+            const list = document.getElementById('questionsList');
+            list.innerHTML = '';
+            gameState.questions.forEach((q, i) => {
+                const div = document.createElement('div');
+                div.className = 'question-item';
+                div.innerHTML = `
+                    <input type="text" value="${q}" onchange="updateQuestion(${i}, this.value)">
+                    <button class="btn-remove" onclick="removeQuestion(${i})">X</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function addQuestion() {
+            gameState.questions.push("New question?");
+            updateQuestionsList();
+            if (roomRef) {
+                roomRef.update({ questions: gameState.questions });
+            }
+        }
+
+        function updateQuestion(index, value) {
+            gameState.questions[index] = value;
+            if (roomRef) {
+                roomRef.update({ questions: gameState.questions });
+            }
+        }
+
+        function removeQuestion(index) {
+            gameState.questions.splice(index, 1);
+            updateQuestionsList();
+            if (roomRef) {
+                roomRef.update({ questions: gameState.questions });
+            }
+        }
+
+        document.getElementById('finalMessageInput')?.addEventListener('input', (e) => {
+            gameState.finalMessage = e.target.value;
+            if (roomRef) {
+                roomRef.update({ finalMessage: gameState.finalMessage });
+            }
+        });
+
+        function joinRoom() {
+            const code = document.getElementById('roomCodeInput').value.toUpperCase().trim();
+            if (code.length !== 6) {
+                alert('Please enter valid 6-digit code');
+                return;
+            }
+            
+            gameState.roomCode = code;
+            roomRef = database.ref('rooms/' + code);
+            
+            roomRef.once('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    roomRef.child('guest').update({ connected: true });
+                    document.getElementById('guestStatus').textContent = 'Waiting for Sid...';
+                    
+                    roomRef.child('gameStarted').on('value', (snap) => {
+                        if (snap.val() === true) {
+                            loadGameData();
+                            startGame();
+                        }
+                    });
+                } else {
+                    alert('Room not found!');
+                }
+            });
+        }
+
+        function loadGameData() {
+            roomRef.once('value', (snapshot) => {
+                const data = snapshot.val();
+                gameState.questions = data.questions || gameState.questions;
+                gameState.finalMessage = data.finalMessage || gameState.finalMessage;
+            });
+        }
+
+        function enterWorld() {
+            if (gameState.role !== 'host') return;
+            
+            roomRef.child('guest/connected').once('value', (snapshot) => {
+                if (!snapshot.val()) {
+                    alert('Waiting for kammo...');
+                    return;
+                }
+                
+                gameState.finalMessage = document.getElementById('finalMessageInput').value;
+                roomRef.update({ 
+                    finalMessage: gameState.finalMessage,
+                    gameStarted: true 
+                });
+                
+                startGame();
+            });
+        }
+
+        function startGame() {
+            document.getElementById('lobby').classList.remove('active');
+            document.getElementById('game').classList.add('active');
+            
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+            
+            gameState.phase = 'world';
+            initGame();
+        }
+
+        function initGame() {
+            createParkElements();
+            createBuildings();
+            createCharacters();
+            setupControls();
+            startGameLoop();
+            setupChat();
+            
+            const playerKey = gameState.role === 'host' ? 'host' : 'guest';
+            roomRef.child(playerKey).on('value', () => {});
+            
+            const otherKey = gameState.role === 'host' ? 'guest' : 'host';
+            roomRef.child(otherKey).on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    otherPlayerPos = { x: data.x || 0, y: data.y || 0 };
+                }
+            });
+            
+            roomRef.child('phase').on('value', (snapshot) => {
+                const phase = snapshot.val();
+                if (phase) {
+                    handlePhaseChange(phase);
+                }
+            });
+
+            roomRef.child('tasks').on('value', (snapshot) => {
+                const tasks = snapshot.val() || {};
+                updateTaskProgress(tasks);
+                
+                if (tasks.cooking && tasks.dance && tasks.draw && !taskCompletionTime) {
+                    taskCompletionTime = Date.now();
+                    console.log('All tasks completed! Timer started');
+                }
+            });
+            
+            showNotification('Welcome! 💷');
+            setTimeout(() => showNotification('Visit buildings to complete tasks together!'), 2000);
+        }
+
+        function createParkElements() {
+            const canvas = document.getElementById('gameCanvas');
+            
+            const treePositions = [
+                {x: 50, y: 50}, {x: 150, y: 80}, {x: 450, y: 60},
+                {x: 80, y: 400}, {x: 500, y: 380}, {x: 600, y: 100}
+            ];
+            
+            treePositions.forEach(pos => {
+                const tree = document.createElement('div');
+                tree.className = 'park-element tree';
+                tree.style.left = pos.x + 'px';
+                tree.style.top = pos.y + 'px';
+                tree.innerHTML = `
+                    <div class="tree-leaves"></div>
+                    <div class="tree-trunk"></div>
+                `;
+                canvas.appendChild(tree);
+                parkElements.push(tree);
+            });
+            
+            const pond = document.createElement('div');
+            pond.className = 'park-element pond';
+            pond.style.left = '150px';
+            pond.style.top = '300px';
+            canvas.appendChild(pond);
+            
+            const swing1 = document.createElement('div');
+            swing1.className = 'park-element swing';
+            swing1.style.left = '550px';
+            swing1.style.top = '250px';
+            swing1.innerHTML = `
+                <div class="swing-frame"></div>
+                <div class="swing-seat"></div>
+            `;
+            canvas.appendChild(swing1);
+            
+            const seesaw = document.createElement('div');
+            seesaw.className = 'park-element seesaw';
+            seesaw.style.left = '300px';
+            seesaw.style.top = '350px';
+            seesaw.innerHTML = `
+                <div class="seesaw-plank"></div>
+                <div class="seesaw-pivot"></div>
+            `;
+            canvas.appendChild(seesaw);
+            
+            const benchPositions = [{x: 100, y: 200}, {x: 500, y: 150}];
+            benchPositions.forEach(pos => {
+                const bench = document.createElement('div');
+                bench.className = 'park-element bench';
+                bench.style.left = pos.x + 'px';
+                bench.style.top = pos.y + 'px';
+                bench.innerHTML = `
+                    <div class="bench-seat"></div>
+                    <div class="bench-legs">
+                        <div class="bench-leg"></div>
+                        <div class="bench-leg"></div>
+                    </div>
+                `;
+                canvas.appendChild(bench);
+            });
+            
+            const flowerPositions = [
+                {x: 80, y: 150}, {x: 120, y: 160}, {x: 450, y: 180}
+            ];
+            flowerPositions.forEach(pos => {
+                const flower = document.createElement('div');
+                flower.className = 'park-element flower';
+                flower.style.left = pos.x + 'px';
+                flower.style.top = pos.y + 'px';
+                flower.innerHTML = `
+                    <div class="flower-petals"></div>
+                    <div class="flower-stem"></div>
+                `;
+                canvas.appendChild(flower);
+            });
+        }
+
+        function createBuildings() {
+            const canvas = document.getElementById('gameCanvas');
+            const buildingData = [
+                { id: 'cooking', x: 50, y: 50, label: '🳠Kitchen', color: '#FFF8DC' },
+                { id: 'dance', x: 600, y: 50, label: '💃 Dance Hall', color: '#E6E6FA' },
+                { id: 'draw', x: 50, y: 400, label: '🎨 Art Studio', color: '#F0FFF0' }
+            ];
+            
+            buildingData.forEach(data => {
+                const building = document.createElement('div');
+                building.className = 'building';
+                building.id = data.id + 'Building';
+                building.style.left = data.x + 'px';
+                building.style.top = data.y + 'px';
+                building.onclick = () => interactWithBuilding(data.id);
+                
+                building.innerHTML = `
+                    <div class="building-roof"></div>
+                    <div class="building-body" style="width: 100px; height: 80px; background: ${data.color};">
+                        <div class="building-label">${data.label}</div>
+                    </div>
+                `;
+                
+                canvas.appendChild(building);
+                buildings.push({ id: data.id, element: building, bounds: {
+                    x: data.x, y: data.y, width: 120, height: 110
+                }});
+            });
+        }
+
+        function createCharacters() {
+            const canvas = document.getElementById('gameCanvas');
+            
+            const player = document.createElement('div');
+            player.id = 'player';
+            player.className = gameState.role === 'host' ? 'character sid' : 'character kammo';
+            player.innerHTML = `
+                <div class="char-sprite">
+                    <div class="char-hair"></div>
+                    <div class="char-head">
+                        <div class="char-eyes">
+                            <div class="char-eye"></div>
+                            <div class="char-eye"></div>
+                        </div>
+                    </div>
+                    <div class="char-arm left"></div>
+                    <div class="char-body"></div>
+                    <div class="char-arm right"></div>
+                    <div class="char-leg left"></div>
+                    <div class="char-leg right"></div>
+                </div>
+                <div class="char-name">${gameState.role === 'host' ? 'Sid' : 'Kammo'}</div>
+            `;
+            canvas.appendChild(player);
+            
+            const other = document.createElement('div');
+            other.id = 'otherPlayer';
+            other.className = gameState.role === 'host' ? 'character kammo' : 'character sid';
+            other.innerHTML = `
+                <div class="char-sprite">
+                    <div class="char-hair"></div>
+                    <div class="char-head">
+                        <div class="char-eyes">
+                            <div class="char-eye"></div>
+                            <div class="char-eye"></div>
+                        </div>
+                    </div>
+                    <div class="char-arm left"></div>
+                    <div class="char-body"></div>
+                    <div class="char-arm right"></div>
+                    <div class="char-leg left"></div>
+                    <div class="char-leg right"></div>
+                </div>
+                <div class="char-name">${gameState.role === 'host' ? 'Kammo' : 'Sid'}</div>
+            `;
+            canvas.appendChild(other);
+            
+            updatePlayerPosition();
+        }
+
+        function setupControls() {
+            document.addEventListener('keydown', (e) => {
+                keys[e.key.toLowerCase()] = true;
+                if (e.key === 'Enter') {
+                    document.getElementById('chatInput').focus();
+                }
+                if (e.key === 'e' || e.key === 'E') {
+                    interact();
+                }
+            });
+            
+            document.addEventListener('keyup', (e) => {
+                keys[e.key.toLowerCase()] = false;
+            });
+            
+            document.getElementById('chatInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            const joystick = document.getElementById('joystick');
+            const handle = document.getElementById('joystickHandle');
+            let joystickActive = false;
+            let joystickCenter = { x: 0, y: 0 };
+            
+            joystick.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                joystickActive = true;
+                const rect = joystick.getBoundingClientRect();
+                joystickCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+            });
+            
+            document.addEventListener('touchmove', (e) => {
+                if (!joystickActive) return;
+                e.preventDefault();
+                const touch = e.touches[0];
+                const dx = touch.clientX - joystickCenter.x;
+                const dy = touch.clientY - joystickCenter.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const maxDistance = 30;
+                
+                if (distance > maxDistance) {
+                    const angle = Math.atan2(dy, dx);
+                    handle.style.left = (50 + Math.cos(angle) * maxDistance) + 'px';
+                    handle.style.top = (50 + Math.sin(angle) * maxDistance) + 'px';
+                } else {
+                    handle.style.left = (50 + dx) + 'px';
+                    handle.style.top = (50 + dy) + 'px';
+                }
+                
+                keys.w = dy < -10;
+                keys.s = dy > 10;
+                keys.a = dx < -10;
+                keys.d = dx > 10;
+            });
+            
+            document.addEventListener('touchend', () => {
+                joystickActive = false;
+                handle.style.left = '50%';
+                handle.style.top = '50%';
+                keys = {};
+            });
+        }
+
+        function startGameLoop() {
+            setInterval(() => {
+                updatePlayer();
+                updatePlayerPosition();
+                checkBuildingProximity();
+                checkTaskCompletion();
+            }, 1000 / 60);
+        }
+
+        function updatePlayer() {
+            const speed = 2;
+            let moved = false;
+            
+            if (keys.w || keys.arrowup) {
+                gameState.playerY -= speed;
+                moved = true;
+            }
+            if (keys.s || keys.arrowdown) {
+                gameState.playerY += speed;
+                moved = true;
+            }
+            if (keys.a || keys.arrowleft) {
+                gameState.playerX -= speed;
+                moved = true;
+            }
+            if (keys.d || keys.arrowright) {
+                gameState.playerX += speed;
+                moved = true;
+            }
+            
+            const canvas = document.getElementById('gameCanvas');
+            const rect = canvas.getBoundingClientRect();
+            gameState.playerX = Math.max(20, Math.min(rect.width - 50, gameState.playerX));
+            gameState.playerY = Math.max(20, Math.min(rect.height - 70, gameState.playerY));
+            
+            if (moved && roomRef) {
+                const playerKey = gameState.role === 'host' ? 'host' : 'guest';
+                roomRef.child(playerKey).update({
+                    x: gameState.playerX,
+                    y: gameState.playerY
+                });
+            }
+        }
+
+        function updatePlayerPosition() {
+            const player = document.getElementById('player');
+            const other = document.getElementById('otherPlayer');
+            
+            if (player) {
+                player.style.left = gameState.playerX + 'px';
+                player.style.top = gameState.playerY + 'px';
+            }
+            
+            if (other) {
+                other.style.left = otherPlayerPos.x + 'px';
+                other.style.top = otherPlayerPos.y + 'px';
+            }
+        }
+
+        function checkBuildingProximity() {
+            buildings.forEach(building => {
+                const bounds = building.bounds;
+                const distance = Math.sqrt(
+                    Math.pow(gameState.playerX - (bounds.x + bounds.width/2), 2) +
+                    Math.pow(gameState.playerY - (bounds.y + bounds.height/2), 2)
+                );
+                
+                if (distance < 80) {
+                    building.element.style.filter = 'brightness(1.2)';
+                } else {
+                    building.element.style.filter = 'brightness(1)';
+                }
+            });
+        }
+
+        function interactWithBuilding(buildingId) {
+            const taskCompleted = gameState.tasksCompleted[buildingId];
+            
+            if (taskCompleted) {
+                showNotification('Already completed!');
+                return;
+            }
+            
+            if (buildingId === 'cooking') {
+                startCookingTask();
+            } else if (buildingId === 'dance') {
+                startDanceTask();
+            } else if (buildingId === 'draw') {
+                startDrawTask();
+            }
+        }
+
+        function interact() {
+            buildings.forEach(building => {
+                const bounds = building.bounds;
+                const distance = Math.sqrt(
+                    Math.pow(gameState.playerX - (bounds.x + bounds.width/2), 2) +
+                    Math.pow(gameState.playerY - (bounds.y + bounds.height/2), 2)
+                );
+                
+                if (distance < 80) {
+                    interactWithBuilding(building.id);
+                }
+            });
+        }
+
+        function updateTaskProgress(tasks) {
+            document.getElementById('taskCooking').classList.toggle('completed', tasks.cooking);
+            document.getElementById('taskDance').classList.toggle('completed', tasks.dance);
+            document.getElementById('taskDraw').classList.toggle('completed', tasks.draw);
+            
+            gameState.tasksCompleted = tasks;
+        }
+
+        function checkTaskCompletion() {
+            if (gameState.role !== 'host') return;
+            if (!taskCompletionTime) return;
+            
+            const currentTime = Date.now();
+            const elapsed = currentTime - taskCompletionTime;
+            
+            if (elapsed >= 60000 && !sunsetShown) {
+                sunsetShown = true;
+                showNotification('🌅 Sunset is coming...');
+            }
+            
+            if (elapsed >= 90000 && !nightTriggered) {
+                nightTriggered = true;
+                roomRef.update({ phase: 'night' });
+            }
+        }
+
+        function startCookingTask() {
+            document.getElementById('cookingModal').classList.add('active');
+            try { roomRef.child('cookingProgress').off('value'); } catch(e) {}
+
+            roomRef.child('cookingProgress').on('value', (snapshot) => {
+                const data = snapshot.val() || {};
+                cookingProgress = {
+                    host: data.host || {},
+                    guest: data.guest || {}
+                };
+                updateCookingStatus();
+
+                const hostCount = Object.keys(cookingProgress.host || {}).length;
+                const guestCount = Object.keys(cookingProgress.guest || {}).length;
+
+                if (hostCount >= 3 && guestCount >= 3) {
+                    if (gameState.role === 'host') {
+                        roomRef.child('tasks/cooking').set(true);
+                    }
+                    document.getElementById('cookingModal').classList.remove('active');
+                    showNotification('🳠Cooking complete! ✅');
+                }
+            });
+        }
+
+        function selectIngredient(index) {
+            const role = gameState.role;
+            if (!role || !roomRef) return;
+            if (!cookingProgress[role]) cookingProgress[role] = {};
+            if (!cookingProgress[role].hasOwnProperty(index)) {
+                roomRef.child('cookingProgress').child(role).child(String(index)).set(true);
+            }
+        }
+
+        function updateCookingStatus() {
+            const hostCount = Object.keys(cookingProgress.host || {}).length;
+            const guestCount = Object.keys(cookingProgress.guest || {}).length;
+            document.getElementById('cookingStatus').textContent = `Sid: ${hostCount}/3 | Kammo: ${guestCount}/3`;
+        }
+
+        function startDanceTask() {
+            document.getElementById('danceModal').classList.add('active');
+            
+            danceInterval = setInterval(() => {
+                document.getElementById('danceIndicator').textContent = '💕';
+                setTimeout(() => {
+                    document.getElementById('danceIndicator').textContent = '';
+                }, 500);
+            }, 2000);
+            
+            roomRef.child('danceClicks').on('value', (snapshot) => {
+                danceClicks = snapshot.val() || { host: 0, guest: 0 };
+                updateDanceStatus();
+                
+                if (danceClicks.host >= 5 && danceClicks.guest >= 5) {
+                    clearInterval(danceInterval);
+                    completeTask('dance');
+                    document.getElementById('danceModal').classList.remove('active');
+                    showNotification('💃 Perfect dance! ✅');
+                }
+            });
+        }
+
+        function danceClick() {
+            const role = gameState.role;
+            danceClicks[role]++;
+            roomRef.child('danceClicks').update(danceClicks);
+        }
+
+        function updateDanceStatus() {
+            document.getElementById('danceStatus').textContent = 
+                `Sid: ${danceClicks.host}/5 | Kammo: ${danceClicks.guest}/5`;
+        }
+
+        function startDrawTask() {
+            document.getElementById('drawModal').classList.add('active');
+            drawingCanvas = document.getElementById('drawingCanvas');
+            drawingCtx = drawingCanvas.getContext('2d');
+            
+            drawingCanvas.addEventListener('mousedown', startDrawing);
+            drawingCanvas.addEventListener('mousemove', draw);
+            drawingCanvas.addEventListener('mouseup', stopDrawing);
+            drawingCanvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                startDrawing(e.touches[0]);
+            });
+            drawingCanvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                draw(e.touches[0]);
+            });
+            drawingCanvas.addEventListener('touchend', stopDrawing);
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = drawingCanvas.getBoundingClientRect();
+            const x = (e.clientX || e.pageX) - rect.left;
+            const y = (e.clientY || e.pageY) - rect.top;
+            drawingCtx.beginPath();
+            drawingCtx.moveTo(x, y);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = drawingCanvas.getBoundingClientRect();
+            const x = (e.clientX || e.pageX) - rect.left;
+            const y = (e.clientY || e.pageY) - rect.top;
+            drawingCtx.strokeStyle = currentColor;
+            drawingCtx.lineWidth = 3;
+            drawingCtx.lineCap = 'round';
+            drawingCtx.lineTo(x, y);
+            drawingCtx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function setDrawColor(color) {
+            currentColor = color;
+            document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function clearDrawing() {
+            drawingCtx.clearRect(0, 0, drawingCanvas.width, drawingCanvas.height);
+        }
+
+        function submitDrawing() {
+            const drawing = drawingCanvas.toDataURL();
+            roomRef.child('drawings/' + gameState.role).set(drawing);
+            completeTask('draw');
+            document.getElementById('drawModal').classList.remove('active');
+            showNotification('🎨 Drawing submitted! ✅');
+        }
+
+        function completeTask(taskName) {
+            gameState.tasksCompleted[taskName] = true;
+            if (gameState.role === 'host') {
+                roomRef.child('tasks/' + taskName).set(true);
+            }
+        }
+
+        function handlePhaseChange(phase) {
+            if (phase === 'night' && gameState.phase !== 'night') {
+                gameState.phase = 'night';
+                showNotification('🌌 Night time! The stars are calling...');
+                
+                setTimeout(() => {
+                    document.getElementById('game').classList.remove('active');
+                    document.getElementById('nightScene').classList.add('active');
+                    createNightStars();
+                    setupNightInterface();
+                }, 2000);
+            }
+            
+            if (phase === 'final' && gameState.phase !== 'final') {
+                gameState.phase = 'final';
+                showFinalMessage();
+            }
+        }
+
+        function createNightStars() {
+            const container = document.getElementById('nightStars');
+            container.innerHTML = '';
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                container.appendChild(star);
+            }
+        }
+
+        function setupNightInterface() {
+            if (gameState.role === 'host') {
+                document.getElementById('hostNightView').classList.remove('hidden');
+                document.getElementById('guestNightView').classList.add('hidden');
+                createQuestionButtons();
+                
+                roomRef.child('currentAnswer').on('value', (snapshot) => {
+                    const answer = snapshot.val() || 'Waiting for answer...';
+                    document.getElementById('hostViewAnswer').textContent = answer;
+                });
+            } else {
+                document.getElementById('guestNightView').classList.remove('hidden');
+                document.getElementById('hostNightView').classList.add('hidden');
+                
+                roomRef.child('selectedQuestion').on('value', (snapshot) => {
+                    const question = snapshot.val();
+                    if (question) {
+                        document.getElementById('currentQuestionText').textContent = question;
+                    }
+                });
+                
+                document.getElementById('guestAnswerInput').addEventListener('input', (e) => {
+                    roomRef.child('currentAnswer').set(e.target.value);
+                });
+            }
+        }
+
+        function createQuestionButtons() {
+            const container = document.getElementById('questionButtonsContainer');
+            container.innerHTML = '';
+            
+            gameState.questions.forEach((question, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'question-btn';
+                btn.textContent = question;
+                btn.onclick = () => selectQuestion(question, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectQuestion(question, btn) {
+            document.querySelectorAll('.question-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            roomRef.update({ 
+                selectedQuestion: question,
+                currentAnswer: ''
+            });
+            document.getElementById('hostViewAnswer').textContent = 'Waiting for answer...';
+        }
+
+        function finishNightTalk() {
+            if (gameState.role === 'host') {
+                roomRef.update({ phase: 'final' });
+            }
+        }
+
+        function showFinalMessage() {
+            document.getElementById('nightScene').classList.remove('active');
+            document.getElementById('endScreen').classList.add('active');
+            
+            roomRef.child('finalMessage').once('value', (snapshot) => {
+                document.getElementById('finalMessageDisplay').textContent = 
+                    snapshot.val() || gameState.finalMessage;
+            });
+        }
+
+        function setupChat() {
+            roomRef.child('messages').on('child_added', (snapshot) => {
+                const msg = snapshot.val();
+                addChatMessage(msg.sender, msg.text);
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            
+            if (text && roomRef) {
+                const msgRef = roomRef.child('messages').push();
+                msgRef.set({
+                    sender: gameState.role,
+                    text: text,
+                    timestamp: Date.now()
+                });
+                input.value = '';
+            }
+        }
+
+        function addChatMessage(sender, text) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-message ${sender}`;
+            msgDiv.innerHTML = `
+                <div class="sender">${sender === 'host' ? '💙 sid' : '💗 kammo'}</div>
+                <div>${text}</div>
+            `;
+            messagesDiv.appendChild(msgDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.getElementById('notifications').appendChild(notif);
+            
+            setTimeout(() => {
+                notif.style.opacity = '0';
+                notif.style.transition = 'opacity 0.5s';
+                setTimeout(() => notif.remove(), 500);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
